@@ -1,7 +1,36 @@
+<?php
+$error_message = null; 
+$is_valid_submission = false;
+
+// Blok ini dijalankan jika form disubmit
+if (isset($_POST['submit'])) {
+    if (isset($_POST['umur'])) {
+        $umur = (int)$_POST['umur']; 
+
+        // 3. Validasi Umur (Syarat 4)
+        if ($umur < 10) {
+            // KONDISI GAGAL: Umur di bawah 10
+            $error_message = "Umur harus minimal 10 tahun!"; 
+        } else {
+            // KONDISI SUKSES: Data valid
+            $is_valid_submission = true;
+            
+            // Ambil dan bersihkan data
+            $nama_depan = htmlspecialchars($_POST['nama_depan']);
+            $nama_belakang = htmlspecialchars($_POST['nama_belakang']);
+            $asal_kota = htmlspecialchars($_POST['asal_kota']);
+            $nama_lengkap = strtoupper($nama_depan . " " . $nama_belakang);
+        }
+    } else {
+        $error_message = "Harap isi semua kolom formulir.";
+    }
+}
+?>
 <html>
     <head>
         <title>::Data Registrasi::</title>
         <style type="text/css">
+            /* ... (CSS ASLI, TIDAK DIUBAH) ... */
             body{
                 display: flex;
                 justify-content: center;
@@ -38,6 +67,26 @@
                 text-align: center;
                 font-weight: bold;
             }
+            /* STYLING BARU UNTUK PESAN ERROR KHUSUS UMUR */
+            .error-box{
+                background-color: #f8d7da; 
+                color: #721c24; 
+                padding: 15px;
+                margin-bottom: 20px;
+                border: 1px solid #f5c6cb;
+                border-radius: 5px;
+                text-align: center;
+                font-weight: bold;
+            }
+            .error-box h3{
+                margin-top: 0;
+                margin-bottom: 10px;
+                font-size: 24px;
+                color: #dc3545;
+            }
+            .error-box p{
+                margin: 0;
+            }
             table{
                 width: 100%;
                 border-collapse: collapse;
@@ -52,7 +101,7 @@
                 background-color: #f8f9fa;
                 font-weight: bold;
                 color: #333;
-                width: 30%;
+                width: 25%; 
             }
             td{
                 color: #666;
@@ -66,9 +115,11 @@
                 color: white;
                 padding: 12px 24px;
                 text-decoration: none;
+                border: none;
                 border-radius: 5px;
                 display: inline-block;
                 transition: background-color 0.3s;
+                cursor: pointer;
             }
             .back-button a:hover{
                 background-color: #0056b3;
@@ -79,15 +130,71 @@
         <div class="container">
             <h1>Data Registrasi User</h1>
             
-            <?php if (isset($_POST['submit'])): ?>
+            <?php 
+            // ----------------------------------------------------
+            // KONDISI 1: SUKSES (Umur >= 10)
+            // ----------------------------------------------------
+            if ($is_valid_submission): 
+            ?>
                 <div class="success-message">
                     Registrasi Berhasil!
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Lengkap</th>
+                            <th>Umur</th>
+                            <th>Asal Kota</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php 
+                        // LOOOPING SESUAI NILAI UMUR (PERUBAHAN UTAMA)
+                        for ($i = 1; $i <= $umur; $i++): // MENGGUNAKAN $umur SEBAGAI BATAS ATAS
+                            
+                            // SYARAT 3: HANYA ANGKA GANJIL, DAN SKIP 7 & 13
+                            if ($i % 2 !== 0 && $i != 7 && $i != 13):
+                        ?>
+                        <tr>
+                            <td><?php echo $i; ?></td>
+                            <td><?php echo $nama_lengkap; ?></td>
+                            <td><?php echo $umur; ?> tahun</td>
+                            <td><?php echo $asal_kota; ?></td>
+                        </tr>
+                        <?php 
+                            endif; 
+                        endfor; 
+                        ?>
+                    </tbody>
+                </table>
+                
+                <div class="back-button">
+                    <a href="index.html">Kembali ke Form Registrasi</a>
+                </div>
+                
+            <?php 
+            // ----------------------------------------------------
+            // KONDISI 2: GAGAL (Umur < 10)
+            // ----------------------------------------------------
+            elseif ($error_message): 
+            ?>
+                <div class="error-box">
+                    <h3>❌ Error!</h3>
+                    <p><?php echo $error_message; ?></p>
                 </div>
                 
                 <div class="back-button">
                     <a href="index.html">Kembali ke Form Registrasi</a>
                 </div>
-            <?php else: ?>
+                
+            <?php 
+            // ----------------------------------------------------
+            // KONDISI 3: Belum Ada Data (Akses Langsung)
+            // ----------------------------------------------------
+            else: 
+            ?>
                 <div style="text-align: center; color: #dc3545; padding: 20px;">
                     <h3>Error: Data tidak ditemukan</h3>
                     <p>Silakan isi form registrasi terlebih dahulu.</p>
