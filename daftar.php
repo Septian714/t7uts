@@ -2,20 +2,15 @@
 $error_message = null; 
 $is_valid_submission = false;
 
-// Blok ini dijalankan jika form disubmit
 if (isset($_POST['submit'])) {
     if (isset($_POST['umur'])) {
         $umur = (int)$_POST['umur']; 
 
-        // 3. Validasi Umur (Syarat 4)
         if ($umur < 10) {
-            // KONDISI GAGAL: Umur di bawah 10
             $error_message = "Umur harus minimal 10 tahun!"; 
         } else {
-            // KONDISI SUKSES: Data valid
             $is_valid_submission = true;
             
-            // Ambil dan bersihkan data
             $nama_depan = htmlspecialchars($_POST['nama_depan']);
             $nama_belakang = htmlspecialchars($_POST['nama_belakang']);
             $asal_kota = htmlspecialchars($_POST['asal_kota']);
@@ -30,7 +25,6 @@ if (isset($_POST['submit'])) {
     <head>
         <title>::Data Registrasi::</title>
         <style type="text/css">
-            /* ... (CSS ASLI, TIDAK DIUBAH) ... */
             body{
                 display: flex;
                 justify-content: center;
@@ -67,7 +61,6 @@ if (isset($_POST['submit'])) {
                 text-align: center;
                 font-weight: bold;
             }
-            /* STYLING BARU UNTUK PESAN ERROR KHUSUS UMUR */
             .error-box{
                 background-color: #f8d7da; 
                 color: #721c24; 
@@ -131,9 +124,6 @@ if (isset($_POST['submit'])) {
             <h1>Data Registrasi User</h1>
             
             <?php 
-            // ----------------------------------------------------
-            // KONDISI 1: SUKSES (Umur >= 10)
-            // ----------------------------------------------------
             if ($is_valid_submission): 
             ?>
                 <div class="success-message">
@@ -151,10 +141,8 @@ if (isset($_POST['submit'])) {
                     </thead>
                     <tbody>
                         <?php 
-                        // LOOOPING SESUAI NILAI UMUR (PERUBAHAN UTAMA)
-                        for ($i = 1; $i <= $umur; $i++): // MENGGUNAKAN $umur SEBAGAI BATAS ATAS
+                        for ($i = 1; $i <= $umur; $i++): 
                             
-                            // SYARAT 3: HANYA ANGKA GANJIL, DAN SKIP 7 & 13
                             if ($i % 2 !== 0 && $i != 7 && $i != 13):
                         ?>
                         <tr>
@@ -175,9 +163,6 @@ if (isset($_POST['submit'])) {
                 </div>
                 
             <?php 
-            // ----------------------------------------------------
-            // KONDISI 2: GAGAL (Umur < 10)
-            // ----------------------------------------------------
             elseif ($error_message): 
             ?>
                 <div class="error-box">
@@ -190,9 +175,6 @@ if (isset($_POST['submit'])) {
                 </div>
                 
             <?php 
-            // ----------------------------------------------------
-            // KONDISI 3: Belum Ada Data (Akses Langsung)
-            // ----------------------------------------------------
             else: 
             ?>
                 <div style="text-align: center; color: #dc3545; padding: 20px;">
